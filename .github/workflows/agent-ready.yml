@@ -1,0 +1,27 @@
+name: Agent-ready issue
+run-name: "Label event for issue #${{ github.event.issue.number }}"
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  accept:
+    name: Record approved issue
+    if: >-
+      github.event.label.name == 'agent-ready' &&
+      github.event.sender.login == 'abdo-taha' &&
+      github.event.issue.state == 'open' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record the signal only
+        shell: bash
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+          printf 'Accepted agent-ready for issue #%s. No implementation started.\n' "$ISSUE_NUMBER" >> "$GITHUB_STEP_SUMMARY"
